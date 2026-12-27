@@ -1,0 +1,10 @@
+build*/
+releases/
+from-pc/
+old-src/
+dev/
+/data/
+/saves/
+/hub/
+anetslots.cfg
+__pycache__/

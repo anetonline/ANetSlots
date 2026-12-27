@@ -1,0 +1,44 @@
+# ANetSlots settings.  Copy this file to anetslots.cfg, beside the program.
+# Every line is optional: what's shown is what you get without it.
+#
+# None of these can help a score that's shared with other BBSes: those count a
+# win as if $100 had been bet, without jackpots, from the first 100 spins of a
+# player's day, and the Daily Challenge is the same for everybody.
+
+# Your BBS's name
+bbs_name=My BBS
+
+# How fast the reels, the lever and the treasure wheel move, in percent.
+# 50 = half as fast, 200 = twice as fast (25 to 400).  Only for the eyes:
+# it changes nothing about the odds.  Players can also press F for fast spins.
+spin_speed=100
+
+# Spins each player may buy a day (a day starts at midnight UTC)
+max_spins=100
+
+# 1 = everybody starts over with $10,000 on the first of the month
+monthly_reset=1
+
+# What the A-Net Jackpot starts at, and goes back to when it's won
+jackpot_seed=25000
+
+# The mugger.  Never more than one mugging per player per day.
+#   mug_chance_basis: the chance after each spin, in 10,000 (100 = 1 percent)
+#   mug_min_spins:    not in a player's first spins of the day
+#   mug_min_cash:     nobody robs you for less
+#   mug_loss_min/max: percent of the cash the player carries; never the safe
+mug_enabled=1
+mug_chance_basis=100
+mug_min_spins=10
+mug_min_cash=500
+mug_loss_min=10
+mug_loss_max=25
+
+# The vault: percent taken of money put into the safe (taking it out is free)
+vault_fee=5
+
+# Vinnie: the most he lends, what he charges in percent, and how much of
+# every win he takes until he's paid
+loan_max=5000
+loan_fee_percent=100
+loan_collection_percent=25
