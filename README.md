@@ -1,7 +1,7 @@
 # ANetSlots 1.0
 
 **A casino for BBS systems** - by StingRay, A-Net Online BBS
-(telnet `bbs.a-net.online:1337`, web `a-net.fyi`)
+
 
 ![The casino floor](docs/images/floor.png)
 
