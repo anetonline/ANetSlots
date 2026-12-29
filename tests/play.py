@@ -213,10 +213,11 @@ c.until("Thanks for playing", 10, "goodbye")
 time.sleep(2)
 if c.p.poll() is None:
     c.fail("still running after Quit")
-for b in ("ANETSLOT.ANS", "ANETDAY.ANS"):
-    if b"Tester" not in open(os.path.join(home, "bulletins", b), "rb").read():
-        sys.exit("FAILED: Tester is not in " + b)
-print("  ok: the bulletins")
+winners = b"Tester" if record("Tester")[9] else b"Nobody yet"       # every spin can lose
+for b, want in (("ANETSLOT.ANS", winners), ("ANETDAY.ANS", b"Tester")):
+    if want not in open(os.path.join(home, "bulletins", b), "rb").read():
+        sys.exit("FAILED: %s is not in %s" % (want.decode(), b))
+print("  ok: the bulletins (%s on the winners' one)" % winners.decode())
 
 print("two callers at once")
 a, b = Call(cmd, name="Alice"), Call(cmd, name="Bob")
