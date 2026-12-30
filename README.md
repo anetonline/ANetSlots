@@ -2,7 +2,6 @@
 
 **A casino for BBS systems** - by StingRay, A-Net Online BBS
 
-
 ![The casino floor](docs/images/floor.png)
 
 | | |
