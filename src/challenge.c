@@ -41,6 +41,11 @@ static void draw(const Reels *r, long last)
     scr_fill(58, 6, 20, 2, ' ', ATTR(GRAY, BLACK)); scr_fill(58, 9, 20, 6, ' ', ATTR(GRAY, BLACK)); scr_fill(58, 16, 20, 2, ' ', ATTR(GRAY, BLACK)); scr_fill(4, 19, 74, 4, ' ', ATTR(GRAY, BLACK));
     panel(last);
 }
+static int elsewhere(void)
+{
+    snd_sfx(SFX_BAD); holds(0, 0); say(20, "You came in again and played on there. Nothing is lost:", ATTR(YELLOW, BLACK)); say(21, "come back to the Daily Challenge from the menu.", ATTR(LCYAN, BLACK)); say(22, "", 0);
+    ui_footer("~Enter goes on"); scr_flush(); ui_key(500); return ui_key(IDLE_MS) != KEY_NONE;
+}
 int play_challenge(const char *name)
 {
     Reels now;
@@ -65,8 +70,9 @@ int play_challenge(const char *name)
                 if (k == 'Q' || k == KEY_ESC) return 1;
                 if (k == 'P') { help_pays(s_m); draw(&now, last); buttons(0); scr_flush(); }
             } while (k != ' ' && k != KEY_ENTER);
-            s_r.spun = 1;
-            if (!daily_put(&s_r)) { s_r.spun = 0; snd_sfx(SFX_BAD); say(20, "The house is busy. Try again.", ATTR(LRED, BLACK)); scr_flush(); continue; }
+            { DailyRow r = s_r; r.spun = 1; if ((k = daily_put(&s_r, &r)) > 0) s_r = r; }
+            if (k < 0) return elsewhere();
+            if (!k) { snd_sfx(SFX_BAD); say(20, "The house is busy. Try again.", ATTR(LRED, BLACK)); scr_flush(); continue; }
             daily_reels(s_r.day, s_r.round, 0, 0, &now);
             say(20, "", 0); say(21, "", 0); say(22, "", 0); panel(-1); scr_flush();
             reels_lever(); reels_spin(s_m, &now, 31, NULL, 0);
@@ -88,7 +94,8 @@ int play_challenge(const char *name)
         {
             DailyRow r = s_r;
             last = daily_points(&now); r.score += last; r.round++; r.spun = 0; if (r.round == ROUNDS) r.streak++;
-            if (!daily_put(&r)) { daily_reels(s_r.day, s_r.round, 0, 0, &now); snd_sfx(SFX_BAD); say(20, "The house is busy. Try again.", ATTR(LRED, BLACK)); scr_flush(); continue; }
+            if ((k = daily_put(&s_r, &r)) < 0) return elsewhere();
+            if (!k) { daily_reels(s_r.day, s_r.round, 0, 0, &now); snd_sfx(SFX_BAD); say(20, "The house is busy. Try again.", ATTR(LRED, BLACK)); scr_flush(); continue; }
             s_r = r;
             if (r.round == ROUNDS && r.day == today_utc()) { hub_queue(name, r.score, HUB_TODAY); hub_spawn_sync(); }
         }

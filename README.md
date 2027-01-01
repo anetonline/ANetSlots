@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | ![Lucky Sevens in HD](docs/images/sevens.png) | ![Lucky Sevens in 16 colors](docs/images/sevens-16.png) |
-| Lucky Sevens in HD (SyncTERM 2.0) | The same machine in 16 colors |
+| Lucky Sevens in HD (SyncTERM 1.10+, RGTerm) | The same machine in 16 colors |
 | ![The tombs](docs/images/tombs.png) | ![The Daily Challenge](docs/images/daily.png) |
 | Pharaoh's Gold: which tomb? | The Daily Challenge |
 
@@ -21,13 +21,22 @@
   settings can help a score.
 - **Honest odds:** about 94 to 95 percent paid back, worked out, tested over
   millions of spins, and shown in the game.
-- **HD pictures, music and sounds** in SyncTERM 2.0; 24-bit, 256 and 16 colors
+- **HD pictures, music and sounds** in SyncTERM and RGTerm (HD from
+  SyncTERM 1.10, music from 2.0); 24-bit, 256 and 16 colors
   everywhere else. Mouse or keys.
 - **Every spin is saved before the reels move.** A dropped call loses nothing.
 - Play money only.
 - One program, nothing else to install. Windows 32- and 64-bit, Linux x86-64,
   Raspberry Pi (ARM64), FreeBSD and macOS. DOOR32.SYS and every other drop file
   [OpenDoors](https://github.com/RealDeuce/OpenDoors) understands.
+
+## What's new in 1.0.3
+
+- HD now works in SyncTERM 1.10a and in RGTerm too, not only in SyncTERM 2.0.
+- Fixes for a player who is on two nodes at once: the newest call carries on, and the
+  older one says so and stops. Nobody gets locked out.
+- On a slow line a caller no longer misses out on HD, sound and music because the
+  terminal's answer came late.
 
 ## What's new in 1.0.2
 

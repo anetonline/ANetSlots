@@ -10,6 +10,7 @@ program is run as a prefix: tests/play.py arch -x86_64 ./anetslots"""
 import atexit, glob, os, re, select, shutil, socket, subprocess, sys, tempfile, time
 
 APC, ST = b"\x1b_SyncTERM:", b"\x1b\\"
+REV, VER = (b"1;333", b"RGTERM v1.17 (Linux)") if os.environ.get("PLAY_AS") == "rgterm" else (b"1;332", b"SyncTERM 1.10a") if os.environ.get("PLAY_AS") == "1.10" else (b"2;0", b"SyncTERM 2.0")      # who answers
 
 
 class Call:
@@ -53,15 +54,18 @@ class Call:
             elif not self.hd:
                 continue
             elif end == b"c" and pre == b"":
-                out += b"\x1b[=67;84;101;114;109;2;0c"
+                out += b"\x1b[=67;84;101;114;109;%sc" % REV
             elif end == b"c" and pre == b"<":
                 out += b"\x1b[<0;1;2;3;4;6;7c"
+            elif end == b"n" and pre == b"=" and arg == b"3":
+                out += b"\x1b[=3;%d;%dn" % (self.hd[1], self.hd[0])
             elif end == b"t" and arg == b"16":
-                out += b"\x1b[6;%d;%dt" % (self.hd[1], self.hd[0])
+                if VER != b"SyncTERM 1.10a":               # it has no answer to this one
+                    out += b"\x1b[6;%d;%dt" % (self.hd[1], self.hd[0])
             elif apc and apc.startswith(b"SyncTERM:"):
                 part = apc.split(b";")
                 if apc == b"SyncTERM:VER":
-                    out += APC + b"VER;SyncTERM 2.0" + ST
+                    out += APC + b"VER;" + VER + ST
                 elif apc == b"SyncTERM:Q;JXL":
                     out += b"\x1b[=1;1-n"
                 elif apc == b"SyncTERM:Q;midi":
@@ -219,6 +223,27 @@ for b, want in (("ANETSLOT.ANS", winners), ("ANETDAY.ANS", b"Tester")):
         sys.exit("FAILED: %s is not in %s" % (want.decode(), b))
 print("  ok: the bulletins (%s on the winners' one)" % winners.decode())
 
+print("the same player's Daily Challenge on two nodes")
+a, b = Call(cmd, name="Twice"), Call(cmd, name="Twice")
+for x in (a, b):
+    x.enter()
+    x.key(b"d")
+    x.until("Spin, hold the reels", 15, "the Daily Challenge")
+a.key(b" ")
+a.until("Which reels|Worth", 20, "the first spin on one")
+time.sleep(1)
+a.key(b"12345 ")
+a.until("9 to go", 30, "and its round")
+b.key(b" ")
+b.until("came in again", 15, "the other can't play it over")
+time.sleep(1)
+b.key(b"\r")
+b.until("walk", 10, "back on the floor")
+b.key(b"d")
+b.until("Spin, hold the reels|Round 2", 15, "and goes on with round 2")
+a.hang_up()
+b.hang_up()
+
 print("two callers at once")
 a, b = Call(cmd, name="Alice"), Call(cmd, name="Bob")
 a.enter()
@@ -241,7 +266,11 @@ for cell in ((8, 16), (9, 16), (8, 14), (8, 8)):
     print("HD, %dx%d characters" % cell)
     c = Call(cmd, hd=cell, name="Hd%d%d" % cell)
     c.enter()
-    c.until(lambda: re.search(rb"QueueMIDI;", c.raw), 30, "with music")
+    if VER == b"SyncTERM 1.10a":                       # it has no MIDI
+        c.until(lambda: time.sleep(3) or True, 9, "no music, and none sent")
+        if b"QueueMIDI" in c.raw: sys.exit("FAILED: music sent to a SyncTERM 1.10")
+    else:
+        c.until(lambda: re.search(rb"QueueMIDI;", c.raw), 30, "with music")
     c.key(b"1")
     c.until(lambda: b"SyncTERM:P;" in c.new and "Pull the lever" in c.text(), 60, "a machine in pictures")
     c.key(b" ")
